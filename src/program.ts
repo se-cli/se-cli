@@ -520,7 +520,7 @@ function printHelp(): void {
   console.log(`se-cli - token-efficient Selenium browser automation
 
 Usage:
-  se-cli open [url] [--browser=chrome|edge|firefox] [--headed] [--cdp=url] [--profile=path] [--persistent] [--viewport=WxH] [--user-agent=ua] [--locale=tag] [--color-scheme=light|dark] [--timezone=tz] [--geolocation=lat,lon] [--permissions=geolocation]
+  se-cli open [url] [--browser=chrome|edge|firefox] [--headed] [--cdp=host:port] [--profile=path] [--persistent] [--viewport=WxH] [--user-agent=ua] [--locale=tag] [--color-scheme=light|dark] [--timezone=tz] [--geolocation=lat,lon] [--permissions=geolocation]
   se-cli install [--skills] [--agent=claude,cursor,copilot] [--path=dir] [--force] [--list-agents]
   se-cli install-browser [chrome|edge|firefox]
                     install/verify the browser driver via Selenium Manager
@@ -650,7 +650,7 @@ Flags:
   -s=<name>               session name
   --browser=chrome        browser (default: auto-detect Edge → Chrome → Firefox)
   --headed                show browser window (default headless)
-  --cdp=<url>             attach to running Chrome via CDP
+  --cdp=<host:port>       attach to running Chrome via CDP
   --profile=<path>        use a persistent browser profile directory
   --persistent            keep browser profile across sessions (auto-assigns profile path)
   --idle-timeout=<min>    auto-close idle daemon after N minutes (default 30; 0 = never)
