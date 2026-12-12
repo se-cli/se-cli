@@ -38,13 +38,13 @@ export interface DriverSpec {
   /** Capabilities merged from --capabilities (and defaults set by daemon). */
   extraCapabilities: Record<string, unknown>;
   chromeOptions?: {
-    args: string[];
+    args?: string[];
     excludeSwitches?: string[];
     debuggerAddress?: string;
     binary?: string;
   };
   edgeOptions?: {
-    args: string[];
+    args?: string[];
     excludeSwitches?: string[];
     debuggerAddress?: string;
     binary?: string;
@@ -178,8 +178,16 @@ export function buildDriverSpec(input: DriverSpecInput): DriverSpec {
 
   if (browserName === 'chrome' || browserName === 'edge') {
     const isChrome = browserName === 'chrome';
+    if (cdpEndpoint) {
+      // An attached browser is already running. Chromium drivers parse a
+      // different set of options for attach and reject launch-only switches.
+      const options = { debuggerAddress: cdpEndpoint };
+      if (isChrome) spec.chromeOptions = options;
+      else spec.edgeOptions = options;
+      return spec;
+    }
     const args = [...chromiumDefaults];
-    if (!headed && !cdpEndpoint) args.push(...headlessThrottling);
+    if (!headed) args.push(...headlessThrottling);
     if (profilePath) args.push(`--user-data-dir=${profilePath}`);
     // D3: drop duplicate flags so a user-arg like --headless never
     // overrides se-cli's own defaults in an unpredictable order.
@@ -194,7 +202,6 @@ export function buildDriverSpec(input: DriverSpecInput): DriverSpec {
       args,
       excludeSwitches: ['enable-logging', 'disable-extensions'],
     };
-    if (cdpEndpoint) opts.debuggerAddress = cdpEndpoint;
     const binary = input.browserBinary || input.envBinaries?.[browserName];
     if (binary) opts.binary = binary;
     if (isChrome) spec.chromeOptions = opts;

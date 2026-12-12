@@ -95,9 +95,17 @@ describe('buildDriverSpec', () => {
     expect(spec.firefoxOptions!.args).toContain('-headless');
   });
 
-  it('sets debuggerAddress when cdpEndpoint provided', () => {
-    const spec = buildDriverSpec({ ...base, cdpEndpoint: '127.0.0.1:9222' });
-    expect(spec.chromeOptions!.debuggerAddress).toBe('127.0.0.1:9222');
+  it.each(['chrome', 'edge'] as const)('only sends debuggerAddress when attaching to %s', (browserName) => {
+    const spec = buildDriverSpec({
+      ...base,
+      browserName,
+      cdpEndpoint: '127.0.0.1:9222',
+      profilePath: '/tmp/profile',
+      browserBinary: '/tmp/chromium',
+      browserArgs: ['--lang=en'],
+    });
+    const options = browserName === 'chrome' ? spec.chromeOptions : spec.edgeOptions;
+    expect(options).toEqual({ debuggerAddress: '127.0.0.1:9222' });
   });
 
   it('combines endpoint + browserArgs + capabilities together', () => {

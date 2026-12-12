@@ -340,7 +340,7 @@ Network interception, console capture, and visual debugging tools powered by Sel
 | `-s=<name>` | Use named session |
 | `--browser=chrome\|edge\|firefox\|safari` | Browser selection (default: auto-detect Edge → Chrome → Firefox; safari macOS-only) |
 | `--headed` | Show browser window (default: headless) |
-| `--cdp=<url>` | Attach to running Chrome via CDP |
+| `--cdp=<host:port>` | Attach to running Chrome via CDP |
 | `--endpoint=<url>` | Connect to Selenium Grid 4 / remote WebDriver (v0.10) |
 | `--browser-args="<args>"` | Pass-through browser launch arguments, e.g. `--disable-gpu --lang=zh-CN` (v0.10) |
 | `--capabilities=<json>` | Pass-through W3C capabilities, e.g. `--capabilities='{"acceptInsecureCerts":true}'` (v0.10) |
@@ -478,13 +478,25 @@ se-cli -s=firefox close
 
 ### Attach to Running Chrome
 
-```bash
-# Start Chrome with remote debugging
-google-chrome --remote-debugging-port=9222
+In one terminal, start Chrome on loopback with a separate profile. Chrome 136+
+requires a non-default user data directory for remote debugging.
 
-# Attach
-se-cli open --cdp=http://localhost:9222
+```bash
+profile_dir="$(mktemp -d)"
+google-chrome --remote-debugging-address=127.0.0.1 \
+  --remote-debugging-port=9222 --user-data-dir="$profile_dir"
 ```
+
+In another terminal, attach using the debugger address in `host:port` form.
+
+```bash
+se-cli open --cdp=127.0.0.1:9222
+se-cli tab-list
+se-cli snapshot
+se-cli close
+```
+
+For commands that require WebDriver BiDi, start a regular WebDriver session.
 
 ### Connect to a Grid / Remote WebDriver (v0.10)
 

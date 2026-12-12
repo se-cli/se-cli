@@ -240,8 +240,9 @@ async function buildDriver(): Promise<void> {
   // Without this, selenium-webdriver's BiDi modules fail with
   // "Cannot read properties of undefined (reading 'replace')" when trying
   // to get the WebSocket URL from session capabilities.
-  // safaridriver has no BiDi support — skip to avoid capability issues.
-  if (browserName !== 'safari') {
+  // Safari has no BiDi support. In CDP attach, ChromeDriver's BiDi mapper
+  // initializes a fresh tab, so leave it disabled to preserve existing tabs.
+  if (browserName !== 'safari' && !cdpEndpoint) {
     builder.getCapabilities().set('webSocketUrl', true);
   }
 
